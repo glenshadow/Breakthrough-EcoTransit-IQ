@@ -1,9 +1,5 @@
 [Live Demo](https://examplesofmywork.com/breakthrough-ecotransit-iq)
 
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
-
 # Breakthrough EcoTransit IQ
 
 Breakthrough EcoTransit IQ is a comprehensive platform designed to optimize green logistics and eco-friendly transportation. It provides deep insights into transit infrastructure, carbon footprint tracking, and AI-powered decision support for sustainable freight management.
@@ -30,8 +26,6 @@ Breakthrough EcoTransit IQ is a comprehensive platform designed to optimize gree
 ## Run and Deploy
 
 This contains everything you need to run your app locally.
-
-View your app in AI Studio: https://ai.studio/apps/3b73cba7-45d4-4f44-9c1d-fa652af128f0
 
 ### Run Locally
 
