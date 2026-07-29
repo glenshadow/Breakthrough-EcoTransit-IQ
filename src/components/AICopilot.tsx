@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { ShipmentLane } from '../types';
 import {
   Bot,
@@ -24,6 +24,15 @@ export const AICopilot: React.FC<AICopilotProps> = ({ lanes }) => {
   const [response, setResponse] = useState<string>('');
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    if (textareaRef.current) {
+      textareaRef.current.style.height = 'auto';
+      textareaRef.current.style.height = `${Math.max(80, textareaRef.current.scrollHeight)}px`;
+    }
+  }, [customPrompt]);
 
   const selectedLane = lanes.find(l => l.id === selectedLaneId) || lanes[0];
 
@@ -166,11 +175,13 @@ export const AICopilot: React.FC<AICopilotProps> = ({ lanes }) => {
               Custom Decarbonization Prompt:
             </label>
             <textarea
-              rows={3}
+              ref={textareaRef}
               value={customPrompt}
-              onChange={e => setCustomPrompt(e.target.value)}
+              onChange={e => {
+                setCustomPrompt(e.target.value);
+              }}
               placeholder="Ask Gemini to analyze carbon reduction levers, fuel surcharges, or modal shift scenarios..."
-              className="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-xs text-slate-900 font-medium placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:bg-white resize-none"
+              className="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-xs text-slate-900 font-medium placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:bg-white resize-none overflow-hidden transition-[height] duration-100 min-h-[80px]"
             />
             <button
               onClick={() => handleExecutePrompt()}

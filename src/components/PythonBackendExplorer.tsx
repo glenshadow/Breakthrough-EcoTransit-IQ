@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   Code,
   Play,
@@ -22,6 +22,7 @@ export const PythonBackendExplorer: React.FC = () => {
   const [copiedCode, setCopiedCode] = useState(false);
   const [isExecuting, setIsExecuting] = useState(false);
   const [executionResult, setExecutionResult] = useState<any>(null);
+  const consoleRef = useRef<HTMLDivElement>(null);
 
   // Input states for endpoint testing
   const [paddParams, setPaddParams] = useState({
@@ -232,7 +233,7 @@ class PostgresHealthStatus(BaseModel):
         <div className="flex flex-wrap items-center gap-2 mt-6 border-t border-slate-100 pt-4">
           <button
             onClick={() => setActiveTab('tester')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center space-x-2 ${
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center sm:justify-start space-x-2 w-full sm:w-auto ${
               activeTab === 'tester'
                 ? 'bg-blue-600 text-white shadow-sm'
                 : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
@@ -244,7 +245,7 @@ class PostgresHealthStatus(BaseModel):
 
           <button
             onClick={() => setActiveTab('code')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center space-x-2 ${
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center sm:justify-start space-x-2 w-full sm:w-auto ${
               activeTab === 'code'
                 ? 'bg-blue-600 text-white shadow-sm'
                 : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
@@ -256,7 +257,7 @@ class PostgresHealthStatus(BaseModel):
 
           <button
             onClick={() => setActiveTab('schema')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center space-x-2 ${
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center sm:justify-start space-x-2 w-full sm:w-auto ${
               activeTab === 'schema'
                 ? 'bg-blue-600 text-white shadow-sm'
                 : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
@@ -268,7 +269,7 @@ class PostgresHealthStatus(BaseModel):
 
           <button
             onClick={() => setActiveTab('architecture')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center space-x-2 ${
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center sm:justify-start space-x-2 w-full sm:w-auto ${
               activeTab === 'architecture'
                 ? 'bg-blue-600 text-white shadow-sm'
                 : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
@@ -294,7 +295,25 @@ class PostgresHealthStatus(BaseModel):
               {endpoints.map((ep) => (
                 <div
                   key={ep.id}
-                  onClick={() => setSelectedEndpoint(ep.id)}
+                  onClick={() => {
+                    setSelectedEndpoint(ep.id);
+                    if (window.innerWidth < 1024) {
+                      setTimeout(() => {
+                        if (consoleRef.current) {
+                          const navHeader = document.querySelector('header');
+                          let stickyNavHeight = 0;
+                          if (navHeader) {
+                            const style = window.getComputedStyle(navHeader);
+                            if (style.position === 'sticky' || style.position === 'fixed') {
+                              stickyNavHeight = navHeader.getBoundingClientRect().height;
+                            }
+                          }
+                          const pos = consoleRef.current.getBoundingClientRect().top + window.scrollY - stickyNavHeight - 16;
+                          window.scrollTo({ top: Math.max(0, pos), behavior: 'smooth' });
+                        }
+                      }, 50);
+                    }
+                  }}
                   className={`p-3.5 rounded-xl border transition-all cursor-pointer ${
                     selectedEndpoint === ep.id
                       ? 'bg-blue-50/70 border-blue-500 ring-2 ring-blue-500/10'
@@ -441,7 +460,7 @@ class PostgresHealthStatus(BaseModel):
           </div>
 
           {/* Response Inspector */}
-          <div className="lg:col-span-7 bg-slate-900 rounded-2xl p-6 border border-slate-800 text-slate-200 shadow-lg flex flex-col justify-between space-y-4">
+          <div ref={consoleRef} className="lg:col-span-7 bg-slate-900 rounded-2xl p-6 border border-slate-800 text-slate-200 shadow-lg flex flex-col justify-between space-y-4">
             <div>
               <div className="flex items-center justify-between border-b border-slate-800 pb-3">
                 <div className="flex items-center space-x-2">
@@ -468,7 +487,7 @@ class PostgresHealthStatus(BaseModel):
                     <span className="text-[10px] uppercase font-mono font-bold text-slate-400 block mb-1">
                       JSON Response Body
                     </span>
-                    <pre className="bg-slate-950 p-4 rounded-xl border border-slate-800 font-mono text-xs text-emerald-300 overflow-x-auto leading-relaxed">
+                    <pre className="bg-slate-950 p-4 rounded-xl border border-slate-800 font-mono text-xs text-emerald-300 overflow-x-auto whitespace-pre-wrap break-words break-all leading-relaxed">
                       {JSON.stringify(executionResult.data, null, 2)}
                     </pre>
                   </div>
@@ -521,7 +540,7 @@ class PostgresHealthStatus(BaseModel):
             </button>
           </div>
 
-          <pre className="bg-slate-950 p-4 rounded-xl border border-slate-800 font-mono text-xs text-blue-300 overflow-x-auto leading-relaxed">
+          <pre className="bg-slate-950 p-4 rounded-xl border border-slate-800 font-mono text-xs text-blue-300 overflow-x-auto whitespace-pre-wrap break-words break-all leading-relaxed">
             {fastApiMainPy}
           </pre>
         </div>
@@ -536,7 +555,7 @@ class PostgresHealthStatus(BaseModel):
             </div>
           </div>
 
-          <pre className="bg-slate-950 p-4 rounded-xl border border-slate-800 font-mono text-xs text-emerald-300 overflow-x-auto leading-relaxed">
+          <pre className="bg-slate-950 p-4 rounded-xl border border-slate-800 font-mono text-xs text-emerald-300 overflow-x-auto whitespace-pre-wrap break-words break-all leading-relaxed">
             {pydanticSchemasPy}
           </pre>
         </div>

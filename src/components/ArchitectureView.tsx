@@ -16,7 +16,8 @@ import {
   AlertCircle,
   HelpCircle,
   Sparkles,
-  Info
+  Info,
+  Github
 } from 'lucide-react';
 
 interface ArchitectureViewProps {
@@ -32,7 +33,27 @@ export const ArchitectureView: React.FC<ArchitectureViewProps> = ({ nodes }) => 
   const handleNodeSelect = (nodeId: string) => {
     setSelectedNodeId(nodeId);
     setTimeout(() => {
-      inspectorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (inspectorRef.current) {
+        const element = inspectorRef.current;
+        const navHeader = document.querySelector('header');
+        
+        let stickyNavHeight = 0;
+        if (navHeader) {
+          const style = window.getComputedStyle(navHeader);
+          if (style.position === 'sticky' || style.position === 'fixed') {
+            stickyNavHeight = navHeader.getBoundingClientRect().height;
+          }
+        }
+        const extraMargin = 16; // breathing space above card
+
+        const elementPosition = element.getBoundingClientRect().top + window.scrollY;
+        const offsetPosition = elementPosition - stickyNavHeight - extraMargin;
+
+        window.scrollTo({
+          top: Math.max(0, offsetPosition),
+          behavior: 'smooth'
+        });
+      }
     }, 50);
   };
 
@@ -55,22 +76,33 @@ export const ArchitectureView: React.FC<ArchitectureViewProps> = ({ nodes }) => 
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <div className="flex items-center space-x-2 bg-emerald-50 px-3 py-2 rounded-xl border border-emerald-200 text-xs">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0 w-full lg:w-auto">
+            <div className="flex items-center space-x-2 bg-emerald-50 px-3 py-2 rounded-xl border border-emerald-200 text-xs w-full sm:w-auto">
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
               <div>
                 <span className="text-slate-500 font-bold block text-[10px]">Live Production Code</span>
                 <span className="font-mono text-emerald-800 font-extrabold">{realNodesCount + 1} Components Real</span>
               </div>
             </div>
 
-            <div className="flex items-center space-x-2 bg-amber-50 px-3 py-2 rounded-xl border border-amber-200 text-xs">
-              <span className="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+            <div className="flex items-center space-x-2 bg-amber-50 px-3 py-2 rounded-xl border border-amber-200 text-xs w-full sm:w-auto">
+              <span className="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
               <div>
                 <span className="text-slate-500 font-bold block text-[10px]">Architectural Specs</span>
                 <span className="font-mono text-amber-800 font-extrabold">{simulatedNodesCount} Components Demo</span>
               </div>
             </div>
+
+            <a
+              href="https://github.com/glenshadow/Breakthrough-EcoTransit-IQ"
+              target="_blank"
+              rel="noopener noreferrer"
+              id="github-repository-btn"
+              className="flex items-center justify-center space-x-2 bg-slate-900 hover:bg-slate-800 active:bg-slate-950 text-white px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-sm hover:shadow shrink-0 w-full sm:w-auto"
+            >
+              <Github className="w-4 h-4 text-slate-100" />
+              <span>View GitHub</span>
+            </a>
           </div>
         </div>
 

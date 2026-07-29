@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { PRESET_GRAPHQL_QUERIES } from '../data/mockData';
 import {
   Code2,
@@ -24,6 +24,23 @@ export const GraphQLExplorer: React.FC = () => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [copied, setCopied] = useState<boolean>(false);
   const [activeSubTab, setActiveSubTab] = useState<'editor' | 'schema'>('editor');
+
+  const queryTextareaRef = useRef<HTMLTextAreaElement>(null);
+  const variablesTextareaRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    if (queryTextareaRef.current) {
+      queryTextareaRef.current.style.height = 'auto';
+      queryTextareaRef.current.style.height = `${queryTextareaRef.current.scrollHeight}px`;
+    }
+  }, [queryString, activeSubTab]);
+
+  useEffect(() => {
+    if (variablesTextareaRef.current) {
+      variablesTextareaRef.current.style.height = 'auto';
+      variablesTextareaRef.current.style.height = `${variablesTextareaRef.current.scrollHeight}px`;
+    }
+  }, [variablesJson, activeSubTab]);
 
   const handleRunQuery = async () => {
     setIsLoading(true);
@@ -104,11 +121,11 @@ export const GraphQLExplorer: React.FC = () => {
         </div>
 
         {/* Sub-Tabs & Presets */}
-        <div className="mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <div className="mt-6 pt-4 border-t border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex items-center space-x-2">
             <button
               onClick={() => setActiveSubTab('editor')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`flex-1 sm:flex-initial text-center px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                 activeSubTab === 'editor'
                   ? 'bg-blue-600 text-white shadow-sm'
                   : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
@@ -118,7 +135,7 @@ export const GraphQLExplorer: React.FC = () => {
             </button>
             <button
               onClick={() => setActiveSubTab('schema')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`flex-1 sm:flex-initial text-center px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                 activeSubTab === 'schema'
                   ? 'bg-blue-600 text-white shadow-sm'
                   : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
@@ -128,13 +145,13 @@ export const GraphQLExplorer: React.FC = () => {
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 w-full lg:w-auto">
             <span className="text-xs text-slate-500 font-bold mr-1">Preset Operations:</span>
             {PRESET_GRAPHQL_QUERIES.map((p, idx) => (
               <button
                 key={idx}
                 onClick={() => handleSelectPreset(idx)}
-                className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-all cursor-pointer ${
+                className={`w-full sm:w-auto text-left sm:text-center px-2.5 py-1.5 sm:py-1 rounded-md text-[11px] font-medium transition-all cursor-pointer ${
                   activePresetIndex === idx
                     ? 'bg-blue-50 text-blue-800 border border-blue-200 font-bold'
                     : 'bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100'
@@ -161,20 +178,20 @@ export const GraphQLExplorer: React.FC = () => {
               </div>
 
               <textarea
-                rows={12}
+                ref={queryTextareaRef}
                 value={queryString}
                 onChange={e => setQueryString(e.target.value)}
-                className="w-full bg-[#0B132B] border border-slate-800 rounded-xl p-3.5 font-mono text-xs text-cyan-300 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none leading-relaxed"
+                className="w-full bg-[#0B132B] border border-slate-800 rounded-xl p-3.5 font-mono text-xs text-cyan-300 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none leading-relaxed overflow-hidden"
                 spellCheck={false}
               />
 
               <div className="pt-2">
                 <span className="text-xs font-bold text-slate-700 block mb-1">Variables (JSON):</span>
                 <textarea
-                  rows={3}
+                  ref={variablesTextareaRef}
                   value={variablesJson}
                   onChange={e => setVariablesJson(e.target.value)}
-                  className="w-full bg-[#0B132B] border border-slate-800 rounded-xl p-2.5 font-mono text-xs text-amber-300 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                  className="w-full bg-[#0B132B] border border-slate-800 rounded-xl p-2.5 font-mono text-xs text-amber-300 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none overflow-hidden"
                   spellCheck={false}
                 />
               </div>
@@ -238,7 +255,7 @@ export const GraphQLExplorer: React.FC = () => {
               )}
 
               {!isLoading && responseResult && (
-                <pre className="mt-3 bg-[#0B132B] p-4 rounded-xl border border-slate-800 text-xs font-mono text-emerald-400 whitespace-pre-wrap break-words leading-relaxed">
+                <pre className="mt-3 bg-[#0B132B] p-4 rounded-xl border border-slate-800 text-xs font-mono text-emerald-400 whitespace-pre-wrap break-words break-all leading-relaxed">
                   {JSON.stringify(responseResult, null, 2)}
                 </pre>
               )}

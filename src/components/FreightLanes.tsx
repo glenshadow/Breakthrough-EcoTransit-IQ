@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { ShipmentLane, FreightMode } from '../types';
 import {
   Truck,
@@ -26,6 +26,7 @@ export const FreightLanes: React.FC<FreightLanesProps> = ({ lanes, onOptimizeLan
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [simulatedMode, setSimulatedMode] = useState<FreightMode | null>(null);
   const [isOptimizing, setIsOptimizing] = useState<boolean>(false);
+  const detailRef = useRef<HTMLDivElement>(null);
 
   const selectedLane = lanes.find(l => l.id === selectedLaneId) || lanes[0];
 
@@ -114,16 +115,16 @@ export const FreightLanes: React.FC<FreightLanesProps> = ({ lanes, onOptimizeLan
         </div>
 
         {/* Filter Controls */}
-        <div className="mt-6 pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs text-slate-500 font-semibold mr-1 flex items-center gap-1">
+        <div className="mt-6 pt-4 border-t border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1.5 lg:pb-0 scrollbar-none shrink-0">
+            <span className="text-xs text-slate-500 font-semibold mr-1 flex items-center gap-1 shrink-0">
               <Sliders className="w-3.5 h-3.5 text-slate-400" /> Filter Mode:
             </span>
             {['ALL', 'Truckload', 'Intermodal', 'Rail', 'EV_Truck'].map(mode => (
               <button
                 key={mode}
                 onClick={() => setFilterMode(mode)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                   filterMode === mode
                     ? 'bg-blue-600 text-white font-bold shadow-sm'
                     : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
@@ -134,7 +135,7 @@ export const FreightLanes: React.FC<FreightLanesProps> = ({ lanes, onOptimizeLan
             ))}
           </div>
 
-          <div className="relative w-full sm:w-64">
+          <div className="relative w-full lg:w-64">
             <input
               type="text"
               placeholder="Search lane, city, carrier..."
@@ -169,6 +170,22 @@ export const FreightLanes: React.FC<FreightLanesProps> = ({ lanes, onOptimizeLan
                   onClick={() => {
                     setSelectedLaneId(lane.id);
                     setSimulatedMode(null);
+                    if (window.innerWidth < 1024) {
+                      setTimeout(() => {
+                        if (detailRef.current) {
+                          const navHeader = document.querySelector('header');
+                          let stickyNavHeight = 0;
+                          if (navHeader) {
+                            const style = window.getComputedStyle(navHeader);
+                            if (style.position === 'sticky' || style.position === 'fixed') {
+                              stickyNavHeight = navHeader.getBoundingClientRect().height;
+                            }
+                          }
+                          const pos = detailRef.current.getBoundingClientRect().top + window.scrollY - stickyNavHeight - 16;
+                          window.scrollTo({ top: Math.max(0, pos), behavior: 'smooth' });
+                        }
+                      }, 50);
+                    }
                   }}
                   className={`p-4 transition-all cursor-pointer ${
                     isSelected
@@ -236,7 +253,7 @@ export const FreightLanes: React.FC<FreightLanesProps> = ({ lanes, onOptimizeLan
         </div>
 
         {/* Right Column: Lane Modal Shift Simulator & Details (5 cols) */}
-        <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+        <div ref={detailRef} className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
           <div>
             {/* Header for Selected Lane */}
             <div className="pb-4 border-b border-slate-100">

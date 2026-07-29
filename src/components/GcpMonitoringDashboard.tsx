@@ -116,21 +116,21 @@ export const GcpMonitoringDashboard: React.FC = () => {
 
       {/* Cloud Logging Live Stream */}
       <div className="bg-slate-900 rounded-2xl p-6 border border-slate-800 text-slate-200 shadow-lg space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-800 pb-3 gap-3">
-          <div className="flex items-center space-x-2">
-            <Terminal className="w-4 h-4 text-emerald-400" />
-            <span className="font-mono text-xs font-bold text-slate-200">GCP Cloud Logging Stream (Structured JSON)</span>
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between border-b border-slate-800 pb-3 gap-3">
+          <div className="flex items-center space-x-2 shrink-0">
+            <Terminal className="w-4 h-4 text-emerald-400 shrink-0" />
+            <span className="font-mono text-xs sm:text-sm font-bold text-slate-200">GCP Cloud Logging Stream (Structured JSON)</span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full lg:w-auto">
             {/* Filter by level */}
-            <div className="flex items-center space-x-1 bg-slate-800 p-1 rounded-lg border border-slate-700 text-xs font-mono">
+            <div className="flex items-center space-x-1 bg-slate-800 p-1 rounded-lg border border-slate-700 text-xs font-mono shrink-0">
               {(['ALL', 'INFO', 'WARN', 'ERROR'] as const).map(lvl => (
                 <button
                   key={lvl}
                   onClick={() => setLogFilter(lvl)}
-                  className={`px-2 py-0.5 rounded font-bold transition-all cursor-pointer ${
-                    logFilter === lvl ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-white'
+                  className={`flex-1 sm:flex-initial px-2.5 py-1 rounded font-bold transition-all cursor-pointer text-center ${
+                    logFilter === lvl ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-400 hover:text-white'
                   }`}
                 >
                   {lvl}
@@ -139,15 +139,15 @@ export const GcpMonitoringDashboard: React.FC = () => {
             </div>
 
             {/* Search Box */}
-            <div className="relative">
+            <div className="relative flex-1 sm:w-60 lg:w-48">
               <input
                 type="text"
                 placeholder="Search logs or trace_id..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="bg-slate-800 text-xs text-slate-200 font-mono pl-7 pr-3 py-1.5 rounded-lg border border-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500 w-48"
+                className="w-full bg-slate-800 text-xs text-slate-200 font-mono pl-7 pr-3 py-1.5 rounded-lg border border-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500"
               />
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2 top-2" />
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2 top-2.5" />
             </div>
           </div>
         </div>
@@ -176,7 +176,7 @@ export const GcpMonitoringDashboard: React.FC = () => {
                 </div>
                 <span className="text-slate-500 text-[10px]">trace_id: {log.traceId}</span>
               </div>
-              <p className="text-slate-200 text-xs pl-2 border-l-2 border-slate-700">{log.message}</p>
+              <p className="text-slate-200 text-xs pl-2 border-l-2 border-slate-700 whitespace-pre-wrap break-words break-all">{log.message}</p>
             </div>
           ))}
         </div>
@@ -184,9 +184,9 @@ export const GcpMonitoringDashboard: React.FC = () => {
 
       {/* Alerting Policies & SLO Compliance */}
       <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-3 gap-2">
           <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center space-x-2">
-            <Bell className="w-4 h-4 text-amber-500" />
+            <Bell className="w-4 h-4 text-amber-500 shrink-0" />
             <span>GCP Alerting Policies & SLO Compliance</span>
           </h3>
 

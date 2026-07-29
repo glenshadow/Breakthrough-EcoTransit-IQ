@@ -65,21 +65,24 @@ export const FuelIntelligence: React.FC<FuelIntelligenceProps> = ({ benchmarks }
         </div>
 
         {/* Region Selector */}
-        <div className="mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center gap-2">
-          <span className="text-xs text-slate-500 font-bold mr-2">PADD Fuel Region:</span>
-          {benchmarks.map(b => (
-            <button
-              key={b.code}
-              onClick={() => setSelectedPadd(b.code)}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
-                selectedPadd === b.code
-                  ? 'bg-amber-500 text-slate-950 font-bold shadow-sm'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-              }`}
-            >
-              {b.region} ({b.code})
-            </button>
-          ))}
+        <div className="mt-6 pt-4 border-t border-slate-100 flex flex-col gap-2">
+          <span className="text-xs text-slate-500 font-bold">PADD Fuel Region:</span>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 w-full">
+            {benchmarks.map(b => (
+              <button
+                key={b.code}
+                onClick={() => setSelectedPadd(b.code)}
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer text-center w-full truncate ${
+                  selectedPadd === b.code
+                    ? 'bg-amber-500 text-slate-950 font-bold shadow-sm'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                }`}
+                title={`${b.region} (${b.code})`}
+              >
+                {b.region} ({b.code})
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 

@@ -220,7 +220,7 @@ CMD ["node", "dist/server.cjs"]`;
         <div className="flex flex-wrap items-center gap-2 mt-6 border-t border-slate-100 pt-4">
           <button
             onClick={() => setActiveTab('terraform')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center space-x-2 ${
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center sm:justify-start space-x-2 w-full sm:w-auto ${
               activeTab === 'terraform' ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
             }`}
           >
@@ -230,7 +230,7 @@ CMD ["node", "dist/server.cjs"]`;
 
           <button
             onClick={() => setActiveTab('plan')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center space-x-2 ${
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center sm:justify-start space-x-2 w-full sm:w-auto ${
               activeTab === 'plan' ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
             }`}
           >
@@ -240,7 +240,7 @@ CMD ["node", "dist/server.cjs"]`;
 
           <button
             onClick={() => setActiveTab('docker')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center space-x-2 ${
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center sm:justify-start space-x-2 w-full sm:w-auto ${
               activeTab === 'docker' ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
             }`}
           >
@@ -250,7 +250,7 @@ CMD ["node", "dist/server.cjs"]`;
 
           <button
             onClick={() => setActiveTab('security')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center space-x-2 ${
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center sm:justify-start space-x-2 w-full sm:w-auto ${
               activeTab === 'security' ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
             }`}
           >
@@ -268,7 +268,7 @@ CMD ["node", "dist/server.cjs"]`;
             <span className="text-[10px] font-mono text-slate-400">Provider: google v5.10.0</span>
           </div>
 
-          <pre className="bg-slate-950 p-4 rounded-xl border border-slate-800 font-mono text-xs text-blue-300 overflow-x-auto leading-relaxed">
+          <pre className="bg-slate-950 p-4 rounded-xl border border-slate-800 font-mono text-xs text-blue-300 overflow-x-auto whitespace-pre-wrap break-words break-all leading-relaxed">
             {mainTfCode}
           </pre>
         </div>
@@ -278,8 +278,8 @@ CMD ["node", "dist/server.cjs"]`;
       {activeTab === 'plan' && (
         <div className="space-y-6">
           <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="w-full">
                 <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider">Execute Terraform Plan</h3>
                 <p className="text-xs text-slate-500 mt-1">Simulates declarative state diff calculation against GCP Cloud APIs.</p>
               </div>
@@ -287,7 +287,7 @@ CMD ["node", "dist/server.cjs"]`;
               <button
                 onClick={handleRunPlan}
                 disabled={isExecutingPlan}
-                className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-md transition-all cursor-pointer flex items-center space-x-2 text-xs shrink-0"
+                className="w-full sm:w-auto justify-center px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-md transition-all cursor-pointer flex items-center space-x-2 text-xs shrink-0"
               >
                 {isExecutingPlan ? (
                   <>
@@ -311,9 +311,9 @@ CMD ["node", "dist/server.cjs"]`;
                 <span>Terraform Plan Output Console</span>
               </div>
 
-              <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-1 text-slate-300 leading-relaxed">
+              <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-1 text-slate-300 leading-relaxed whitespace-pre-wrap break-words break-all overflow-hidden">
                 {planOutput.map((line, idx) => (
-                  <div key={idx} className={line?.includes('+') ? 'text-emerald-400 font-bold' : 'text-slate-300'}>
+                  <div key={idx} className={`whitespace-pre-wrap break-words break-all ${line?.includes('+') ? 'text-emerald-400 font-bold' : 'text-slate-300'}`}>
                     {line}
                   </div>
                 ))}
@@ -331,7 +331,7 @@ CMD ["node", "dist/server.cjs"]`;
             <span className="text-[10px] font-mono text-emerald-400">Image Size: 142 MB (Zero Vulnerabilities)</span>
           </div>
 
-          <pre className="bg-slate-950 p-4 rounded-xl border border-slate-800 font-mono text-xs text-emerald-300 overflow-x-auto leading-relaxed">
+          <pre className="bg-slate-950 p-4 rounded-xl border border-slate-800 font-mono text-xs text-emerald-300 overflow-x-auto whitespace-pre-wrap break-words break-all leading-relaxed">
             {dockerfileCode}
           </pre>
         </div>

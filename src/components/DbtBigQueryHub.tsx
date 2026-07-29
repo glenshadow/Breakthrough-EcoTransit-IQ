@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   Database,
   GitBranch,
@@ -40,6 +40,15 @@ LIMIT 5;`);
 
   const [isExecutingQuery, setIsExecutingQuery] = useState(false);
   const [queryResult, setQueryResult] = useState<any>(null);
+
+  const sqlQueryTextareaRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    if (sqlQueryTextareaRef.current) {
+      sqlQueryTextareaRef.current.style.height = 'auto';
+      sqlQueryTextareaRef.current.style.height = `${sqlQueryTextareaRef.current.scrollHeight}px`;
+    }
+  }, [sqlQuery, activeTab]);
 
   const handleRunDbtPipeline = () => {
     setIsExecutingDbt(true);
@@ -195,7 +204,7 @@ FROM raw_eia_data`
         <div className="flex flex-wrap items-center gap-2 mt-6 border-t border-slate-100 pt-4">
           <button
             onClick={() => setActiveTab('dag')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center space-x-2 ${
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center sm:justify-start space-x-2 w-full sm:w-auto ${
               activeTab === 'dag' ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
             }`}
           >
@@ -205,7 +214,7 @@ FROM raw_eia_data`
 
           <button
             onClick={() => setActiveTab('sql')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center space-x-2 ${
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center sm:justify-start space-x-2 w-full sm:w-auto ${
               activeTab === 'sql' ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
             }`}
           >
@@ -215,7 +224,7 @@ FROM raw_eia_data`
 
           <button
             onClick={() => setActiveTab('dbt_models')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center space-x-2 ${
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center sm:justify-start space-x-2 w-full sm:w-auto ${
               activeTab === 'dbt_models' ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
             }`}
           >
@@ -240,48 +249,68 @@ FROM raw_eia_data`
               </span>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 py-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 py-4">
               {/* Stage 1: Sources */}
-              <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
-                <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">1. External Sources</span>
-                <div className="p-3 bg-white rounded-lg border border-slate-300 shadow-xs space-y-1">
-                  <div className="text-xs font-bold text-slate-900">source.eia_gov</div>
-                  <div className="text-[10px] font-mono text-slate-500">raw_padd_daily_diesel</div>
+              <div className="flex flex-col h-full bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3 min-w-0">
+                <div className="flex items-center justify-between pb-2 border-b border-slate-200/80 gap-1 min-w-0">
+                  <span className="text-[10px] sm:text-xs uppercase font-extrabold text-slate-600 tracking-wider truncate">1. External Sources</span>
+                  <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-slate-200/80 text-slate-700 font-semibold shrink-0">RAW</span>
                 </div>
-                <div className="p-3 bg-white rounded-lg border border-slate-300 shadow-xs space-y-1">
-                  <div className="text-xs font-bold text-slate-900">source.telemetry</div>
-                  <div className="text-[10px] font-mono text-slate-500">raw_shipment_gps_logs</div>
+                <div className="space-y-2 flex-1">
+                  <div className="p-3 bg-white rounded-lg border border-slate-300 shadow-xs space-y-1 min-w-0 overflow-hidden">
+                    <div className="text-xs font-bold text-slate-900 truncate" title="source.eia_gov">source.eia_gov</div>
+                    <div className="text-[10px] font-mono text-slate-500 break-words">raw_padd_daily_diesel</div>
+                  </div>
+                  <div className="p-3 bg-white rounded-lg border border-slate-300 shadow-xs space-y-1 min-w-0 overflow-hidden">
+                    <div className="text-xs font-bold text-slate-900 truncate" title="source.telemetry">source.telemetry</div>
+                    <div className="text-[10px] font-mono text-slate-500 break-words">raw_shipment_gps_logs</div>
+                  </div>
                 </div>
               </div>
 
               {/* Stage 2: Staging */}
-              <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
-                <span className="text-[10px] uppercase font-bold text-blue-600 tracking-wider">2. Staging Views</span>
-                <div className="p-3 bg-blue-50/80 rounded-lg border border-blue-200 shadow-xs space-y-1">
-                  <div className="text-xs font-bold text-blue-900">stg_fuel_prices</div>
-                  <div className="text-[10px] font-mono text-blue-700">Cleaned EIA PADD rates</div>
+              <div className="flex flex-col h-full bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3 min-w-0">
+                <div className="flex items-center justify-between pb-2 border-b border-slate-200/80 gap-1 min-w-0">
+                  <span className="text-[10px] sm:text-xs uppercase font-extrabold text-blue-600 tracking-wider truncate">2. Staging Views</span>
+                  <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold shrink-0">TRANSFORM</span>
                 </div>
-                <div className="p-3 bg-blue-50/80 rounded-lg border border-blue-200 shadow-xs space-y-1">
-                  <div className="text-xs font-bold text-blue-900">stg_shipment_telemetry</div>
-                  <div className="text-[10px] font-mono text-blue-700">Cleaned GPS & ton-miles</div>
+                <div className="space-y-2 flex-1">
+                  <div className="p-3 bg-blue-50/80 rounded-lg border border-blue-200 shadow-xs space-y-1 min-w-0 overflow-hidden">
+                    <div className="text-xs font-bold text-blue-900 truncate" title="stg_fuel_prices">stg_fuel_prices</div>
+                    <div className="text-[10px] font-mono text-blue-700 break-words">Cleaned EIA PADD rates</div>
+                  </div>
+                  <div className="p-3 bg-blue-50/80 rounded-lg border border-blue-200 shadow-xs space-y-1 min-w-0 overflow-hidden">
+                    <div className="text-xs font-bold text-blue-900 truncate" title="stg_shipment_telemetry">stg_shipment_telemetry</div>
+                    <div className="text-[10px] font-mono text-blue-700 break-words">Cleaned GPS &amp; ton-miles</div>
+                  </div>
                 </div>
               </div>
 
               {/* Stage 3: Dimensions */}
-              <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
-                <span className="text-[10px] uppercase font-bold text-amber-600 tracking-wider">3. Dimensions</span>
-                <div className="p-3 bg-amber-50/80 rounded-lg border border-amber-200 shadow-xs space-y-1">
-                  <div className="text-xs font-bold text-amber-900">dim_padd_regions</div>
-                  <div className="text-[10px] font-mono text-amber-700">Regional fuel spreads</div>
+              <div className="flex flex-col h-full bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3 min-w-0">
+                <div className="flex items-center justify-between pb-2 border-b border-slate-200/80 gap-1 min-w-0">
+                  <span className="text-[10px] sm:text-xs uppercase font-extrabold text-amber-600 tracking-wider truncate">3. Dimensions</span>
+                  <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold shrink-0">MODEL</span>
+                </div>
+                <div className="space-y-2 flex-1">
+                  <div className="p-3 bg-amber-50/80 rounded-lg border border-amber-200 shadow-xs space-y-1 min-w-0 overflow-hidden">
+                    <div className="text-xs font-bold text-amber-900 truncate" title="dim_padd_regions">dim_padd_regions</div>
+                    <div className="text-[10px] font-mono text-amber-700 break-words">Regional fuel spreads</div>
+                  </div>
                 </div>
               </div>
 
               {/* Stage 4: Marts */}
-              <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
-                <span className="text-[10px] uppercase font-bold text-emerald-600 tracking-wider">4. Partitioned Marts</span>
-                <div className="p-3 bg-emerald-50/80 rounded-lg border border-emerald-300 shadow-xs space-y-1 ring-2 ring-emerald-500/20">
-                  <div className="text-xs font-bold text-emerald-950">fct_shipment_emissions</div>
-                  <div className="text-[10px] font-mono text-emerald-800">Partitioned BigQuery Mart</div>
+              <div className="flex flex-col h-full bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3 min-w-0">
+                <div className="flex items-center justify-between pb-2 border-b border-slate-200/80 gap-1 min-w-0">
+                  <span className="text-[10px] sm:text-xs uppercase font-extrabold text-emerald-600 tracking-wider truncate">4. Partitioned Marts</span>
+                  <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold shrink-0">ANALYTICS</span>
+                </div>
+                <div className="space-y-2 flex-1">
+                  <div className="p-3 bg-emerald-50/80 rounded-lg border border-emerald-300 shadow-xs space-y-1 ring-2 ring-emerald-500/20 min-w-0 overflow-hidden">
+                    <div className="text-xs font-bold text-emerald-950 truncate" title="fct_shipment_emissions">fct_shipment_emissions</div>
+                    <div className="text-[10px] font-mono text-emerald-800 break-words">Partitioned BigQuery Mart</div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -295,7 +324,7 @@ FROM raw_eia_data`
               <button
                 onClick={handleRunDbtPipeline}
                 disabled={isExecutingDbt}
-                className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold rounded-xl shadow-md transition-all cursor-pointer flex items-center space-x-2 text-xs shrink-0"
+                className="w-full sm:w-auto justify-center px-5 py-2.5 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold rounded-xl shadow-md transition-all cursor-pointer flex items-center space-x-2 text-xs shrink-0"
               >
                 {isExecutingDbt ? (
                   <>
@@ -323,17 +352,17 @@ FROM raw_eia_data`
                 <span className="text-[10px] text-slate-400">Target: BigQuery US-East1</span>
               </div>
 
-              <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-1 text-slate-300 leading-relaxed">
+              <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-1 text-slate-300 leading-relaxed whitespace-pre-wrap break-all sm:break-words overflow-hidden">
                 {dbtLogOutput.map((line, idx) => (
                   <div
                     key={idx}
-                    className={
+                    className={`whitespace-pre-wrap break-all sm:break-words ${
                       line?.includes('PASS')
                         ? 'text-emerald-400 font-bold'
                         : line?.includes('OK')
                         ? 'text-blue-300'
                         : 'text-slate-300'
-                    }
+                    }`}
                   >
                     {line}
                   </div>
@@ -357,9 +386,11 @@ FROM raw_eia_data`
             </div>
 
             <textarea
+              ref={sqlQueryTextareaRef}
               value={sqlQuery}
               onChange={(e) => setSqlQuery(e.target.value)}
-              className="w-full h-64 bg-slate-900 text-emerald-300 font-mono text-xs p-4 rounded-xl border border-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 leading-relaxed"
+              className="w-full bg-slate-900 text-emerald-300 font-mono text-xs p-4 rounded-xl border border-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 leading-relaxed resize-none overflow-hidden"
+              spellCheck={false}
             />
 
             <button
@@ -476,7 +507,7 @@ FROM raw_eia_data`
             </div>
           </div>
 
-          <pre className="bg-slate-950 p-4 rounded-xl border border-slate-800 font-mono text-xs text-emerald-300 overflow-x-auto leading-relaxed">
+          <pre className="bg-slate-950 p-4 rounded-xl border border-slate-800 font-mono text-xs text-emerald-300 overflow-x-auto whitespace-pre-wrap break-words break-all leading-relaxed">
             {modelCodeMap[selectedModel]}
           </pre>
         </div>
